@@ -21,6 +21,8 @@ export interface QuotaHost {
   readonly provider: string | undefined;
   /** Effective base URL of the active model, supplied by Pi. */
   readonly providerBaseUrl: string | undefined;
+  /** Active model id when the provider is selected, supplied by Pi. */
+  readonly modelId?: string | undefined;
   readonly ui: {
     setStatus(id: string, text: string | undefined): void;
   };

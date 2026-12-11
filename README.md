@@ -28,8 +28,11 @@ Pi packages execute code with your user permissions. Review third-party package 
 | OpenAI Codex (`openai-codex`) | Validated remaining percentages and reset windows | First-party, undocumented ChatGPT usage endpoint |
 | Kimi For Coding (`kimi-coding`) | Validated remaining percentages and reset windows | First-party, experimental Kimi usage endpoint |
 | Z.AI global (`zai`) | Validated remaining percentages and reset windows | First-party, undocumented monitor endpoint |
+| Antigravity (`antigravity` via `antigravity-bridge`) | Validated remaining percentages and reset windows (active model group in footer; all groups in `/quota` when inactive) | First-party, undocumented `agy --print /usage` CLI JSON output |
 
 Z.AI's monitor endpoint is undocumented and internally owned, so its payload may change without notice; Pi Quota treats it as first-party-private and still never invents remaining-capacity or reset information. The separate Z.AI Coding Plan CN integration is not treated as the global `zai` provider.
+
+Antigravity support activates only when the `antigravity` provider is registered by `@estebanforge/pi-antigravity-bridge` (`agy-bridge://antigravity`) and queries the local `agy` CLI (`AGY_BIN`, defaulting to `agy`) using the same zero-token `--print /usage --output-format json` command. Missing CLI installation or missing CLI sign-in degrades silently.
 
 Unsupported providers render no quota status and produce no notification. JSON, print, and RPC modes also remain silent; footer status and `/quota` are TUI-only.
 

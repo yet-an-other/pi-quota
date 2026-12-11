@@ -12,6 +12,7 @@
 import type { QuotaSnapshot, RenderableQuotaSnapshot } from "./quota-contract.ts";
 import {
   isSupportedProvider,
+  providerAdapter,
   unavailableProviderQuotaSnapshot,
 } from "./provider-registry.ts";
 import type { QuotaHost } from "./quota-host.ts";
@@ -362,7 +363,8 @@ export class QuotaLifecycle {
     return (
       this.activeHost !== undefined &&
       this.activeHost.provider === host.provider &&
-      this.activeHost.providerBaseUrl === host.providerBaseUrl
+      this.activeHost.providerBaseUrl === host.providerBaseUrl &&
+      this.activeHost.modelId === host.modelId
     );
   }
 
@@ -390,7 +392,7 @@ export class QuotaLifecycle {
     const controller = new AbortController();
     const cancelTimeout = (this.deps.scheduleTimeout ?? defaultScheduleTimeout)(
       () => controller.abort(new Error("Quota refresh timed out")),
-      this.deps.timeoutMs ?? DEFAULT_TIMEOUT_MS,
+      this.deps.timeoutMs ?? providerAdapter(provider)?.timeoutMs ?? DEFAULT_TIMEOUT_MS,
     );
     const request: InFlightRequest = {
       provider,

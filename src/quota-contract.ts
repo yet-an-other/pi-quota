@@ -16,6 +16,20 @@ export interface ResolvedProviderAuth {
   readonly baseUrl?: string;
 }
 
+/** Minimal subprocess result used by CLI-backed provider adapters. */
+export interface CommandResult {
+  readonly exitCode: number | null;
+  readonly stdout: string;
+  readonly stderr: string;
+  readonly errorCode?: string;
+}
+
+export type RunCommand = (
+  command: string,
+  args: readonly string[],
+  signal?: AbortSignal,
+) => Promise<CommandResult>;
+
 /**
  * Dependencies every provider adapter receives from the dispatch path.
  * Adapters ignore the fields they do not need.
@@ -23,8 +37,11 @@ export interface ResolvedProviderAuth {
 export interface ProviderAdapterDeps {
   /** Effective base URL of the active model, supplied by Pi. */
   readonly providerBaseUrl?: string | undefined;
+  /** Active model id when the provider is selected, supplied by Pi. */
+  readonly modelId?: string | undefined;
   resolveAuth(): Promise<ResolvedProviderAuth | undefined>;
   readonly fetchFn: typeof fetch;
+  readonly runCommand?: RunCommand | undefined;
   readonly nowSeconds: NowSeconds;
   readonly signal?: AbortSignal;
 }

@@ -12,6 +12,12 @@
  * lives in the status presenter.
  */
 
+import {
+  ANTIGRAVITY_PROVIDER,
+  ANTIGRAVITY_SOURCE,
+  ANTIGRAVITY_TIMEOUT_MS,
+  fetchAntigravityQuotaSnapshot,
+} from "./providers/antigravity.ts";
 import { CODEX_PROVIDER, CODEX_SOURCE, fetchCodexQuotaSnapshot } from "./providers/codex.ts";
 import { fetchKimiQuotaSnapshot, KIMI_PROVIDER, KIMI_SOURCE } from "./providers/kimi.ts";
 import { fetchZaiQuotaSnapshot, ZAI_PROVIDER, ZAI_SOURCE } from "./providers/zai.ts";
@@ -20,6 +26,7 @@ import {
   type ProviderAdapterDeps,
   type QuotaSourceClassification,
   type QuotaSnapshot,
+  type RunCommand,
   type UnavailableReason,
 } from "./quota-contract.ts";
 import type { NowSeconds } from "./quota-time.ts";
@@ -31,6 +38,8 @@ export interface ProviderAdapter {
   readonly label: string;
   /** Static source identity used to build this provider's quota source meta and unavailable snapshots. */
   readonly source: QuotaSourceClassification;
+  /** Optional per-provider refresh timeout override in milliseconds. */
+  readonly timeoutMs?: number;
   fetch(deps: ProviderAdapterDeps): Promise<QuotaSnapshot>;
 }
 
@@ -54,6 +63,13 @@ export const PROVIDER_ADAPTERS: readonly ProviderAdapter[] = [
     source: ZAI_SOURCE,
     fetch: fetchZaiQuotaSnapshot,
   },
+  {
+    id: ANTIGRAVITY_PROVIDER,
+    label: "Antigravity",
+    source: ANTIGRAVITY_SOURCE,
+    timeoutMs: ANTIGRAVITY_TIMEOUT_MS,
+    fetch: fetchAntigravityQuotaSnapshot,
+  },
 ];
 
 const adaptersById = new Map(PROVIDER_ADAPTERS.map((adapter) => [adapter.id, adapter]));
@@ -65,6 +81,7 @@ export function providerAdapter(id: string | undefined): ProviderAdapter | undef
 
 export interface ProviderStatusDeps {
   readonly fetchFn: typeof fetch;
+  readonly runCommand?: RunCommand;
   readonly nowSeconds: NowSeconds;
 }
 
@@ -99,8 +116,10 @@ export async function fetchProviderQuotaSnapshot(
   };
   return adapter.fetch({
     providerBaseUrl: host.providerBaseUrl,
+    modelId: host.modelId,
     resolveAuth,
     fetchFn: deps.fetchFn,
+    runCommand: deps.runCommand,
     nowSeconds: deps.nowSeconds,
     signal,
   });

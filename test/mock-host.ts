@@ -40,6 +40,7 @@ export interface NotificationCall {
 export interface MockContextOptions {
   mode?: string;
   provider?: string;
+  modelId?: string;
   modelBaseUrl?: string;
   auth?: {
     apiKey?: string;
@@ -136,6 +137,7 @@ export function createContext(options: MockContextOptions = {}) {
         ? undefined
         : {
             provider: options.provider,
+            ...(options.modelId === undefined ? {} : { id: options.modelId }),
             ...(options.modelBaseUrl === undefined ? {} : { baseUrl: options.modelBaseUrl }),
           },
     ui: {

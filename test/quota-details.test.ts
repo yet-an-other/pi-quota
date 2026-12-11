@@ -31,6 +31,7 @@ describe("quota detail rendering", () => {
       },
       { provider: "kimi-coding", stale: false, consecutiveFailures: 0 },
       { provider: "zai", stale: false, consecutiveFailures: 0 },
+      { provider: "antigravity", stale: false, consecutiveFailures: 0 },
     ];
 
     const rendered = renderQuotaDetails(states, "openai-codex", NOW);
@@ -38,6 +39,7 @@ describe("quota detail rendering", () => {
     assert.match(rendered, /OpenAI Codex \(active\)/u);
     assert.match(rendered, /Kimi For Coding/u);
     assert.match(rendered, /Z\.AI/u);
+    assert.match(rendered, /Antigravity/u);
   });
 
   it("shows every validated window, reset time, source stability, and update age", () => {
